@@ -22,6 +22,9 @@ const modalTitle = document.getElementById("modalTitle");
 const modalMessage = document.getElementById("modalMessage");
 const modalAction = document.getElementById("modalAction");
 const yesAudio = document.getElementById("yesAudio");
+const noAudio1 = document.getElementById("noAudio1");
+const noAudio2 = document.getElementById("noAudio2");
+const noAudio3 = document.getElementById("noAudio3");
 
 /* ========== GIF Sources ========== */
 const gifs = {
@@ -38,27 +41,55 @@ function initGifs() {
   modalGif.src = gifs.yes;
 }
 
-function playYesAudio() {
-  if (!yesAudio) return;
+function playAudioClip(audio, { startTime = 0 } = {}) {
+  if (!audio) return;
   try {
-    yesAudio.currentTime = 1;
+    audio.currentTime = startTime;
   } catch (error) {
     // Ignore seek errors if metadata is not ready yet.
   }
-  const playPromise = yesAudio.play();
+  const playPromise = audio.play();
   if (playPromise && typeof playPromise.catch === "function") {
     playPromise.catch(() => {});
   }
 }
 
-function stopYesAudio() {
-  if (!yesAudio) return;
-  yesAudio.pause();
+function stopAudioClip(audio) {
+  if (!audio) return;
+  audio.pause();
   try {
-    yesAudio.currentTime = 0;
+    audio.currentTime = 0;
   } catch (error) {
     // Ignore seek errors if metadata is not ready yet.
   }
+}
+
+function playYesAudio() {
+  playAudioClip(yesAudio, { startTime: 1 });
+}
+
+function stopYesAudio() {
+  stopAudioClip(yesAudio);
+}
+
+function stopAllAudio() {
+  stopAudioClip(yesAudio);
+  stopAudioClip(noAudio1);
+  stopAudioClip(noAudio2);
+  stopAudioClip(noAudio3);
+}
+
+function playNoAudioForClick(clickCount) {
+  if (clickCount < 1 || clickCount > 3) return;
+  stopAudioClip(noAudio1);
+  stopAudioClip(noAudio2);
+  stopAudioClip(noAudio3);
+  const audioMap = {
+    1: noAudio1,
+    2: noAudio2,
+    3: noAudio3,
+  };
+  playAudioClip(audioMap[clickCount]);
 }
 
 function goHome() {
@@ -140,6 +171,7 @@ function openModal({ gif, title, message = "", actionText, actionDisabled = fals
 
 function closeModal() {
   if (state.modalLocked) return;
+  stopAllAudio();
   modal.classList.remove("show");
   modal.classList.remove("is-locked");
   modal.setAttribute("aria-hidden", "true");
@@ -160,10 +192,7 @@ letterYes.addEventListener("click", () => {
     title: "Yay!",
     message: "I can't wait to spend Valentine's Day with you.",
     actionText: "Close",
-    onAction: () => {
-      stopYesAudio();
-      closeModal();
-    },
+    onAction: closeModal,
   });
 });
 
@@ -192,6 +221,7 @@ letterNo.addEventListener("click", () => {
   state.noClicks += 1;
 
   if (state.noClicks === 1) {
+    playNoAudioForClick(1);
     openModal({
       gif: gifs.no1,
       title: "Are you sure?",
@@ -202,6 +232,7 @@ letterNo.addEventListener("click", () => {
   }
 
   if (state.noClicks === 2) {
+    playNoAudioForClick(2);
     openModal({
       gif: gifs.no2,
       title: "I SAID, ARE YOU SURE?!",
@@ -211,6 +242,7 @@ letterNo.addEventListener("click", () => {
     return;
   }
 
+  playNoAudioForClick(3);
   disableNoButton();
   openModal({
     gif: gifs.no3,
