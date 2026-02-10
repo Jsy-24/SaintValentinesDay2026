@@ -211,7 +211,7 @@ letterNo.addEventListener("click", () => {
     disableNoButton();
     openModal({
       gif: gifs.noAfterYes,
-      title: "You can't go back. You already said yes",
+      title: "You can't go back now. You already said yes!",
       actionText: "Back to letter",
       onAction: closeModal,
     });
